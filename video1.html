@@ -5,7 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="The Croods — coming soon on BohtanVoice.">
     <meta name="theme-color" content="#0b0c10">
-    <link rel="icon" href="logo.png">
+    <link rel="icon" type="image/png" sizes="144x144" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Приложение: iOS открывает сайт в режиме standalone -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="BohtanVoice">
+
+    <!-- Тема применяется до отрисовки страницы: без мигания логотипа и фона -->
+    <script>
+        (function () {
+            var saved = localStorage.getItem('bv_theme') || 'auto';
+            var isDark = saved === 'dark' ||
+                (saved === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            if (!isDark) document.documentElement.classList.add('light-theme');
+        })();
+    </script>
 
     <!-- SEO / Open Graph -->
     <link rel="canonical" href="https://bohtanvoice.github.io/BohtanVoice/video1.html">
@@ -238,7 +256,8 @@
 
     <nav>
         <a href="index.html" class="logo-container">
-            <img src="logo.png" alt="BohtanVoice" class="site-logo">
+            <img src="logo-night.png" alt="BohtanVoice" class="site-logo site-logo--night">
+            <img src="logo-dark.png" alt="" class="site-logo site-logo--light">
             <span class="logo-text">BohtanVoice</span>
         </a>
 
@@ -424,7 +443,7 @@
     <div class="about-panel" id="aboutPanel">
         <button class="about-close" id="aboutClose">&times;</button>
         <h2 data-en="About Us" data-ru="О нас">About Us</h2>
-        <p data-en="We are a team from Gardabani (Georgia), united by our love for voiceover and our native language. Our goal is to create unique content in the Bohtan dialect of the Assyrian language.<br><br>Our journey began completely by accident: one day, just for fun, we re-dubbed a short excerpt from a cartoon. But after that first experience, something sparked inside us. We realized how exciting it is to bring familiar characters to life and hear them in our native dialect.<br><br>What started as a joke grew into a real shared mission and the creation of our own studio. Today we put our soul into every frame so that the dub is high-quality, lively, and sincere.<br><br>Thank you for being with us and sharing this love! ❤️🎙️" data-ru="Мы — команда из Гардабани (Грузия), объединённая любовью к озвучиванию и родному языку. Наша цель — создавать уникальный контент на бохтанском диалекте ассирийского языка.<br><br>Наш путь начался абсолютно случайно: однажды мы просто ради шутки переозвучили небольшой отрывок из мультфильма. Но уже после первого опыта внутри что-то зажглось. Мы поняли, насколько это увлекательный процесс — вдохнуть жизнь в знакомых персонажей и услышать их на нашем родном диалекте.<br><br>То, что не воспринималось всерьёз, переросло в настоящее общее дело и создание своей собственной студии. Сегодня мы вкладываем душу в каждый кадр, чтобы дубляж получался качественным, живым и искренним.<br><br>Спасибо, что вы с нами и разделяете эту любовь! ❤️🎙️">
+        <p data-en="We are a team from Gardabani (Georgia), united by our love for voiceover and our native language. Our goal is to create unique content in the Bohtan dialect of the Assyrian language.<br><br>Our journey began completely by accident: one day, just for fun, we re-dubbed a short excerpt from a cartoon. But after that first experience, something sparked inside us. We realized how exciting it is to bring familiar characters to life and hear them in our native dialect.<br><br>What started as a joke grew into a real shared mission and the creation of our own studio. Today we put our soul into every frame so that the dub is high-quality, lively, and sincere.<br><br>Thank you for being with us and sharing this love! ❤️🎙️" data-ru="Мы — команда из Гардабани (Грузия), объединённая любовью к озвучиванию и родному языку. Наша цель — создавать уникальный контент на ботанайском диалекте ассирийского языка.<br><br>Наш путь начался абсолютно случайно: однажды мы просто ради шутки переозвучили небольшой отрывок из мультфильма. Но уже после первого опыта внутри что-то зажглось. Мы поняли, насколько это увлекательный процесс — вдохнуть жизнь в знакомых персонажей и услышать их на нашем родном диалекте.<br><br>То, что не воспринималось всерьёз, переросло в настоящее общее дело и создание своей собственной студии. Сегодня мы вкладываем душу в каждый кадр, чтобы дубляж получался качественным, живым и искренним.<br><br>Спасибо, что вы с нами и разделяете эту любовь! ❤️🎙️">
             We are a team from Gardabani (Georgia)...
         </p>
     </div>
@@ -544,6 +563,7 @@
 
     <script src="videos.js"></script>
     <script src="app.js"></script>
+    <script src="pwa.js"></script>
 
     <script>
         const CURRENT_VIDEO_ID = 'video1';

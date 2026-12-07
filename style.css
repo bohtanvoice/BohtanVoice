@@ -110,6 +110,13 @@ html.light-theme nav {
     filter: drop-shadow(0 0 8px var(--accent));
 }
 
+/* Логотип под тему: logo-night.png — для тёмной (по умолчанию),
+   logo-dark.png — для светлой. Переключение по классу html.light-theme */
+.site-logo--light { display: none; }
+
+html.light-theme .site-logo--night { display: none; }
+html.light-theme .site-logo--light { display: block; }
+
 .logo-text {
     color: var(--accent);
     font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
@@ -1440,4 +1447,310 @@ footer {
     color: #ff6b6b;
     background-color: rgba(255, 107, 107, 0.1);
     border-color: rgba(255, 107, 107, 0.3);
+}
+
+/* ============================================================
+   PWA — ПЛАШКА УСТАНОВКИ
+   ============================================================ */
+.install-banner {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 12px;
+    margin: 0 auto;
+    width: min(440px, calc(100% - 24px));
+    z-index: 950;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background-color: var(--bg-panel);
+    border: 1px solid var(--accent-soft);
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    transform: translateY(140%);
+    opacity: 0;
+    transition: transform 0.35s cubic-bezier(0.165, 0.84, 0.44, 1), opacity 0.35s ease;
+}
+
+.install-banner[hidden] { display: none; }
+
+.install-banner.visible {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.install-banner-logo {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.install-banner-logo--light { display: none; }
+html.light-theme .install-banner-logo--night { display: none; }
+html.light-theme .install-banner-logo--light { display: block; }
+
+.install-banner-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.install-banner-title {
+    color: var(--accent);
+    font-size: calc(0.95rem * var(--font-scale));
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.install-banner-subtitle {
+    color: var(--text-dim);
+    font-size: calc(0.75rem * var(--font-scale));
+    line-height: 1.35;
+}
+
+.install-banner-btn {
+    flex-shrink: 0;
+    padding: 9px 16px;
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    color: var(--bg-main);
+    font-family: inherit;
+    font-size: calc(0.85rem * var(--font-scale));
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.install-banner-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 18px rgba(102, 252, 241, 0.35);
+}
+
+html.light-theme .install-banner-btn:hover {
+    box-shadow: 0 0 18px rgba(14, 143, 134, 0.3);
+}
+
+.install-banner-close {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 1.35rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 0.25s ease, background-color 0.25s ease;
+}
+
+.install-banner-close:hover {
+    color: var(--accent);
+    background-color: rgba(102, 252, 241, 0.08);
+}
+
+/* пока плашка видна — кнопки «наверх/поделиться» и тост поднимаются */
+body.has-install-banner .floating-actions {
+    bottom: calc(24px + var(--install-banner-height, 0px));
+}
+
+body.has-install-banner .toast {
+    bottom: calc(24px + var(--install-banner-height, 0px));
+}
+
+@media (max-width: 600px) {
+    body.has-install-banner .floating-actions {
+        bottom: calc(16px + var(--install-banner-height, 0px));
+    }
+
+    body.has-install-banner .toast {
+        bottom: calc(80px + var(--install-banner-height, 0px));
+    }
+}
+
+/* узкие экраны: кнопка уходит на вторую строку, на всю ширину */
+@media (max-width: 400px) {
+    .install-banner { flex-wrap: wrap; }
+    .install-banner-logo { order: 1; }
+    .install-banner-text { order: 2; }
+    .install-banner-close { order: 3; margin-left: auto; }
+    .install-banner-btn { order: 4; flex: 1 1 100%; text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .install-banner {
+        transform: none;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+    }
+
+    .install-banner.visible {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+/* ============================================================
+   PWA — КНОПКА В ПАНЕЛИ НАСТРОЕК
+   ============================================================ */
+.install-settings-btn {
+    flex-shrink: 0;
+    padding: 8px 16px;
+    background: rgba(102, 252, 241, 0.08);
+    border: 1px solid var(--accent-soft);
+    border-radius: 8px;
+    color: var(--accent);
+    font-family: inherit;
+    font-size: calc(0.85rem * var(--font-scale));
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.install-settings-btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg-main);
+}
+
+/* ============================================================
+   PWA — ОКОШКО С ИНСТРУКЦИЕЙ (iPhone / запасной вариант)
+   ============================================================ */
+body.hint-open { overflow: hidden; }
+
+.install-hint-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.65);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 2100;
+}
+
+.install-hint-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.install-hint {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 520px;
+    z-index: 2101;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 22px 20px calc(22px + env(safe-area-inset-bottom));
+    background-color: var(--bg-panel);
+    border-top: 1px solid var(--accent-soft);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.45);
+    transform: translateY(110%);
+    transition: transform 0.35s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.install-hint.open { transform: translateY(0); }
+
+.install-hint-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 0.25s ease;
+}
+
+.install-hint-close:hover { color: var(--accent); }
+
+.install-hint-title {
+    color: var(--accent);
+    font-size: calc(1.1rem * var(--font-scale));
+    padding-right: 34px;
+}
+
+.install-hint-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.install-hint-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.install-hint-num {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(102, 252, 241, 0.1);
+    border: 1px solid var(--accent-soft);
+    border-radius: 50%;
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.install-hint-text {
+    color: var(--text-main);
+    font-size: calc(0.95rem * var(--font-scale));
+    line-height: 1.5;
+}
+
+.install-hint-note {
+    color: var(--text-dim);
+    font-size: calc(0.8rem * var(--font-scale));
+    line-height: 1.5;
+}
+
+.install-hint-ok {
+    padding: 12px 18px;
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    color: var(--bg-main);
+    font-family: inherit;
+    font-size: calc(0.9rem * var(--font-scale));
+    font-weight: 600;
+    cursor: pointer;
+    transition: box-shadow 0.25s ease;
+}
+
+.install-hint-ok:hover { box-shadow: 0 0 20px rgba(102, 252, 241, 0.35); }
+
+@media (prefers-reduced-motion: reduce) {
+    .install-hint {
+        transform: none;
+        transition: opacity 0.2s ease;
+        opacity: 0;
+    }
+
+    .install-hint.open { opacity: 1; }
 }

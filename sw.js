@@ -5,7 +5,7 @@
    • при обновлении сайта поднимайте CACHE_VERSION
    ============================================================ */
 
-const CACHE_VERSION = 'bv-v1';
+const CACHE_VERSION = 'bv-v2';
 const CACHE_NAME = CACHE_VERSION + '-static';
 
 const PRECACHE_URLS = [

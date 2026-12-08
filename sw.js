@@ -5,7 +5,7 @@
    • при обновлении сайта поднимайте CACHE_VERSION
    ============================================================ */
 
-const CACHE_VERSION = 'bv-v2';
+const CACHE_VERSION = 'bv-v4';
 const CACHE_NAME = CACHE_VERSION + '-static';
 
 const PRECACHE_URLS = [
@@ -21,6 +21,7 @@ const PRECACHE_URLS = [
     'favicon.png',
     'icon-192.png',
     'icon-512.png',
+    'icon-512-maskable.png',
     'apple-touch-icon.png',
     'logo-night.png',
     'logo-dark.png',

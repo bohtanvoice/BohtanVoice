@@ -25,6 +25,7 @@
     let width = 0;
     let height = 0;
     let dpr = 1;
+    let sizeScale = 1;
 
     function rand(min, max) {
         return min + Math.random() * (max - min);
@@ -42,7 +43,7 @@
         return {
             x: rand(-20, width + 20),
             y: fromTop ? rand(-60, -10) : rand(-height, height),
-            r: rand(1.1, 3.3),
+            r: rand(1.1, 3.3) * sizeScale,
             vy: rand(26, 70),
             ay: 0,
             drift: rand(-16, 24),
@@ -53,7 +54,7 @@
     }
 
     function buildFlakes() {
-        const count = Math.round(Math.min(MAX_FLAKES, Math.max(45, width / 11)));
+        const count = Math.round(Math.min(MAX_FLAKES, Math.max(85, width / 9)));
         flakes = [];
         for (let i = 0; i < count; i++) flakes.push(newFlake(false));
     }
@@ -268,6 +269,7 @@
         width = window.innerWidth;
         height = window.innerHeight;
         dpr = Math.min(2, window.devicePixelRatio || 1);
+        sizeScale = width < 600 ? 1.2 : 1;
 
         if (!canvas) return;
 

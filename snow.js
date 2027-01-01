@@ -42,7 +42,7 @@
     function newFlake(fromTop) {
         return {
             x: rand(-20, width + 20),
-            y: fromTop ? rand(-60, -10) : rand(-height, height),
+            y: fromTop ? rand(-60, -10) : rand(0, height),
             r: rand(1.1, 3.3) * sizeScale,
             vy: rand(26, 70),
             ay: 0,

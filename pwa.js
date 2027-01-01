@@ -271,6 +271,14 @@ function registerServiceWorker() {
             .then(registration => {
                 /* сразу проверяем, не вышла ли новая версия на сервере */
                 registration.update().catch(() => {});
+
+                /* приложение вернулось из фона (его не перезапускали) —
+                   тоже проверяем обновление */
+                document.addEventListener('visibilitychange', () => {
+                    if (document.visibilityState === 'visible') {
+                        registration.update().catch(() => {});
+                    }
+                });
             })
             .catch(() => {});
     });
@@ -332,10 +340,25 @@ function bindInstallEvents() {
    ИНИЦИАЛИЗАЦИЯ
    ============================================================ */
 
+function initServiceWorkerMessages() {
+    if (!('serviceWorker' in navigator)) return;
+
+    /* Если service worker не смог сам перезагрузить окно,
+       страница перезагрузится по его сообщению */
+    navigator.serviceWorker.addEventListener('message', (event) => {
+        if (!event.data || event.data.type !== 'BV_SW_UPDATED') return;
+
+        if (performance.now() < 20000) {
+            setTimeout(() => location.reload(), 600);
+        }
+    });
+}
+
 function initPwa() {
     PWA.bannerEl = document.getElementById('installBanner');
 
     registerServiceWorker();
+    initServiceWorkerMessages();
     bindInstallEvents();
 
     /* iOS: системного окна установки нет — показываем свой путь */

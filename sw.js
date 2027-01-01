@@ -5,7 +5,7 @@
    • при обновлении сайта поднимайте CACHE_VERSION
    ============================================================ */
 
-const CACHE_VERSION = 'bv-v11';
+const CACHE_VERSION = 'bv-v12';
 const CACHE_NAME = CACHE_VERSION + '-static';
 
 const PRECACHE_URLS = [
@@ -31,11 +31,15 @@ const PRECACHE_URLS = [
 
 /* ---------- установка: складываем основу в кэш ---------- */
 self.addEventListener('install', (event) => {
-    event.waitUntil(
-        caches.open(CACHE_NAME)
-            .then(cache => cache.addAll(PRECACHE_URLS))
-            .then(() => self.skipWaiting())
-    );
+    event.waitUntil((async () => {
+        const cache = await caches.open(CACHE_NAME);
+
+        /* каждый файл кладём отдельно: если один не докачался или отдал ошибку,
+           установка всё равно завершится и новая версия встанет */
+        await Promise.all(PRECACHE_URLS.map(url => cache.add(url).catch(() => {})));
+
+        await self.skipWaiting();
+    })());
 });
 
 /* ---------- активация: чистим старые версии и обновляем открытые окна ---------- */
@@ -76,26 +80,38 @@ self.addEventListener('fetch', (event) => {
     /* чужие домены (шрифты, Streamable) не трогаем */
     if (url.origin !== self.location.origin) return;
 
-    /* HTML: сначала сеть, потом кэш */
-    const wantsHtml = request.mode === 'navigate'
+    /* Код и разметка — сначала из сети: тогда обновления доезжают сразу,
+       без ожидания новой версии service worker.
+       При отсутствии сети отдаём из кэша. */
+    const destination = request.destination || '';
+
+    const wantsFresh = request.mode === 'navigate'
+        || destination === 'document'
+        || destination === 'style'
+        || destination === 'script'
+        || destination === 'worker'
+        || destination === 'manifest'
         || (request.headers.get('accept') || '').includes('text/html');
 
-    if (wantsHtml) {
+    if (wantsFresh) {
         event.respondWith(
             fetch(request)
                 .then(response => {
-                    const copy = response.clone();
-                    caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+                    if (response && response.status === 200 && response.type === 'basic') {
+                        const copy = response.clone();
+                        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+                    }
                     return response;
                 })
                 .catch(() =>
-                    caches.match(request).then(hit => hit || caches.match('index.html'))
+                    caches.match(request)
+                        .then(hit => hit || (request.mode === 'navigate' ? caches.match('index.html') : undefined))
                 )
         );
         return;
     }
 
-    /* остальное: из кэша сразу, свежее — в фоне */
+    /* картинки, шрифты: сразу из кэша, свежее — в фоне */
     event.respondWith(
         caches.match(request).then(hit => {
             const network = fetch(request)

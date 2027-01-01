@@ -5,7 +5,7 @@
    • при обновлении сайта поднимайте CACHE_VERSION
    ============================================================ */
 
-const CACHE_VERSION = 'bv-v5';
+const CACHE_VERSION = 'bv-v7';
 const CACHE_NAME = CACHE_VERSION + '-static';
 
 const PRECACHE_URLS = [
@@ -17,6 +17,7 @@ const PRECACHE_URLS = [
     'app.js',
     'videos.js',
     'pwa.js',
+    'snow.js',
     'manifest.json',
     'favicon.png',
     'icon-192.png',

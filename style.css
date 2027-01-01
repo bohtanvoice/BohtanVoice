@@ -1754,3 +1754,69 @@ body.hint-open { overflow: hidden; }
 
     .install-hint.open { opacity: 1; }
 }
+
+/* ============================================================
+   SNOW — падающий снег и шапки снега на навбаре и в шапке
+   ============================================================ */
+.snow-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    pointer-events: none;
+}
+
+.snow-caps {
+    position: fixed;
+    inset: 0;
+    z-index: 1250;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.snow-cap {
+    position: absolute;
+    opacity: 0;
+    pointer-events: auto;
+    cursor: pointer;
+    touch-action: none;
+    background: linear-gradient(180deg, #ffffff 0%, #eef6fa 60%, #d7e7f0 100%);
+    border-radius: 50% 50% 42% 42% / 100% 100% 32% 32%;
+    box-shadow: 0 1px 3px rgba(90, 120, 140, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.9);
+    transition: opacity 0.35s ease, filter 0.2s ease;
+    will-change: width, height, left, top, transform;
+}
+
+.snow-cap.visible { opacity: 1; }
+
+.snow-cap.visible:hover { filter: brightness(1.08); }
+
+/* дрожь перед срывом */
+.snow-cap.shaking {
+    animation: snowCapShake 0.15s ease-in-out;
+}
+
+@keyframes snowCapShake {
+    0%   { transform: translateX(0) rotate(0) scaleY(1); }
+    25%  { transform: translateX(-2px) rotate(-3deg) scaleY(0.92); }
+    50%  { transform: translateX(2px) rotate(3deg) scaleY(1.05); }
+    75%  { transform: translateX(-1px) rotate(-1.5deg) scaleY(0.96); }
+    100% { transform: translateX(0) rotate(0) scaleY(1); }
+}
+
+/* срыв вниз с вращением и сжатием */
+.snow-cap.falling {
+    pointer-events: none;
+    animation: snowCapFall 0.75s cubic-bezier(0.35, 0.05, 0.7, 0.55) forwards;
+}
+
+@keyframes snowCapFall {
+    0%   { opacity: 1; transform: translateY(0) rotate(0) scale(1, 1); }
+    18%  { opacity: 1; transform: translateY(2px) rotate(2deg) scale(1.07, 0.84); }
+    55%  { opacity: 0.85; transform: translateY(18px) rotate(-7deg) scale(0.84, 0.66); }
+    100% { opacity: 0; transform: translateY(48px) rotate(16deg) scale(0.5, 0.3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .snow-canvas,
+    .snow-caps { display: none; }
+}

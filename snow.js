@@ -59,6 +59,15 @@
         for (let i = 0; i < count; i++) flakes.push(newFlake(false));
     }
 
+    /* при изменении размера окна подгоняем количество,
+       не перемешивая уже летящие снежинки */
+    function syncFlakes() {
+        const target = Math.round(Math.min(MAX_FLAKES, Math.max(85, width / 9)));
+
+        while (flakes.length > target) flakes.pop();
+        while (flakes.length < target) flakes.push(newFlake(true));
+    }
+
     /* ============================================================
        ЦЕЛИ: на чём копится снег
        ============================================================ */
@@ -266,9 +275,17 @@
        ============================================================ */
 
     function resize() {
-        width = window.innerWidth;
-        height = window.innerHeight;
-        dpr = Math.min(2, window.devicePixelRatio || 1);
+        const newWidth = window.innerWidth;
+        const newHeight = window.innerHeight;
+
+        /* мобильный браузер прячет/показывает адресную строку при прокрутке —
+           высота меняется на ~50-60px, из-за этого нельзя перестраивать снежинки */
+        const heightDelta = Math.abs(newHeight - height);
+        const addressBarOnly = newWidth === width && heightDelta > 0 && heightDelta < 90;
+
+        width = newWidth;
+        height = newHeight;
+        dpr = Math.min(1.5, window.devicePixelRatio || 1);
         sizeScale = width < 600 ? 1.2 : 1;
 
         if (!canvas) return;
@@ -279,8 +296,18 @@
         canvas.style.height = height + 'px';
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        buildFlakes();
+        if (!addressBarOnly && flakes.length) syncFlakes();
         measureTargets();
+    }
+
+    let resizeTimer = null;
+
+    function handleResize() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            if (!enabled) return;
+            resize();
+        }, 140);
     }
 
     let measureQueued = false;
@@ -315,9 +342,10 @@
         document.body.appendChild(capsLayer);
 
         resize();
+        buildFlakes();
         collectTargets();
 
-        window.addEventListener('resize', resize);
+        window.addEventListener('resize', handleResize);
         window.addEventListener('scroll', queueMeasure, { passive: true });
 
         enabled = true;
@@ -331,8 +359,9 @@
         if (rafId) cancelAnimationFrame(rafId);
         rafId = null;
 
-        window.removeEventListener('resize', resize);
+        window.removeEventListener('resize', handleResize);
         window.removeEventListener('scroll', queueMeasure);
+        clearTimeout(resizeTimer);
 
         if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
         if (capsLayer && capsLayer.parentNode) capsLayer.parentNode.removeChild(capsLayer);

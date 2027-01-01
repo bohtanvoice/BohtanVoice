@@ -267,7 +267,12 @@ function registerServiceWorker() {
     if (!isHttps && !isLocal) return;
 
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js').catch(() => {});
+        navigator.serviceWorker.register('sw.js')
+            .then(registration => {
+                /* сразу проверяем, не вышла ли новая версия на сервере */
+                registration.update().catch(() => {});
+            })
+            .catch(() => {});
     });
 }
 

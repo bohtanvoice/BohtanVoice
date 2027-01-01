@@ -5,7 +5,7 @@
    • при обновлении сайта поднимайте CACHE_VERSION
    ============================================================ */
 
-const CACHE_VERSION = 'bv-v9';
+const CACHE_VERSION = 'bv-v10';
 const CACHE_NAME = CACHE_VERSION + '-static';
 
 const PRECACHE_URLS = [
@@ -38,17 +38,31 @@ self.addEventListener('install', (event) => {
     );
 });
 
-/* ---------- активация: чистим старые версии ---------- */
+/* ---------- активация: чистим старые версии и обновляем открытые окна ---------- */
 self.addEventListener('activate', (event) => {
-    event.waitUntil(
-        caches.keys()
-            .then(keys => Promise.all(
-                keys
-                    .filter(key => key !== CACHE_NAME)
-                    .map(key => caches.delete(key))
-            ))
-            .then(() => self.clients.claim())
-    );
+    event.waitUntil((async () => {
+        const keys = await caches.keys();
+        const oldKeys = keys.filter(key => key !== CACHE_NAME);
+        const isFirstInstall = keys.length === 0;
+
+        await Promise.all(oldKeys.map(key => caches.delete(key)));
+        await self.clients.claim();
+
+        /* при первой установке перезагружать нечего */
+        if (isFirstInstall) return;
+
+        /* новая версия встала: сообщаем страницам и перезагружаем их,
+           чтобы обновление применилось сразу, а не со следующего запуска */
+        const clients = await self.clients.matchAll({ type: 'window' });
+
+        clients.forEach(client => {
+            client.postMessage({ type: 'BV_SW_UPDATED', version: CACHE_VERSION });
+
+            if (typeof client.navigate === 'function') {
+                client.navigate(client.url).catch(() => {});
+            }
+        });
+    })());
 });
 
 /* ---------- запросы ---------- */
